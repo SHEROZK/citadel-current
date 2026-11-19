@@ -1,6 +1,6 @@
 /* Citadel Corporation website: shared behaviour for every page.
-   Plain behaviour first (look panel, menu, clocks, form, verticals index), then the GSAP motion layer.
-   If GSAP fails to load, the loader is removed and every element stays visible. */
+   Plain behaviour first (menu, clocks, form, verticals index), then the GSAP motion layer.
+   If GSAP fails to load, every element simply stays visible. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -12,27 +12,6 @@
   const refresh = () => hasGsap && ScrollTrigger.refresh();
   const ready = () => root.classList.add('is-ready');
   if (!hasGsap) { ready(); }
-
-  /* ---------- look panel: palette, typeface, navigation layout ---------- */
-  const panel = $('#themePanel'), toggle = $('#themeToggle');
-  const mark = () => $$('.theme__opts').forEach((g) => $$('button', g).forEach((b) => b.setAttribute('aria-pressed', String(root.dataset[g.dataset.group] === b.dataset.v))));
-  let themingTimer;
-  let previewLoader = null;
-  function setLook(group, value) {
-    if (root.dataset[group] === value) return;
-    root.classList.add('theming');
-    root.dataset[group] = value;
-    try { localStorage.setItem('citadel-' + group, value); } catch (e) {}
-    mark();
-    clearTimeout(themingTimer);
-    themingTimer = setTimeout(() => root.classList.remove('theming'), 900);
-    if (group === 'loader' && previewLoader) { openPanel(false); previewLoader(); }
-    if (group === 'font') { (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(refresh, 60)); setTimeout(refresh, 700); }
-  }
-  $$('.theme__opts').forEach((g) => g.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setLook(g.dataset.group, b.dataset.v); }));
-  const openPanel = (open) => { panel.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); $('span', toggle).textContent = open ? 'Close' : 'Change look'; };
-  toggle.addEventListener('click', () => openPanel(panel.hidden));
-  mark();
 
   /* ---------- mobile menu ---------- */
   const menuBtn = $('#menuBtn');
@@ -94,170 +73,6 @@
   if (!hasGsap) return;
   gsap.registerPlugin(ScrollTrigger);
 
-  /* ---------- loader and page transitions: six styles built on the Citadel symbol ---------- */
-  const loader = $('#loader');
-  const lines = $$('.sym-line path', loader);
-  const lineSvg = $('.sym-line', loader);
-  const fillSvg = $('.sym-fill', loader);
-  const marks = $$('.sym-fill .sym-l', loader);
-  const letters = $$('.loader__word span', loader);
-  const bar = $('.loader__bar i', loader);
-  const bgLayer = $('.loader__bg', loader);
-  const gates = $$('.loader__gate', loader);
-  const burst = $('.loader__burst', loader);
-  const pct = $('.loader__pct span', loader);
-  const count = $('.loader__count span', loader);
-  const strip = $('.loader__strip', loader);
-  const inner = $('.loader__inner', loader);
-  const style = () => root.dataset.loader || 'mark';
-  let first = true;
-  try { first = !sessionStorage.getItem('citadel-seen'); sessionStorage.setItem('citadel-seen', '1'); } catch (e) {}
-  const loaded = new Promise((res) => { if (document.readyState === 'complete') res(); else addEventListener('load', res, { once: true }); setTimeout(res, 3200); });
-  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-  const R = gsap.utils.random;
-  const scatter = { x: () => R(-0.45, 0.45) * innerWidth, y: () => R(-0.4, 0.4) * innerHeight, rotation: () => R(-140, 140), scale: () => R(0.4, 2.4), opacity: 0 };
-
-  /* banknotes for the cash burst, drawn in code: three Citadel notes, not a real currency */
-  /* the C of the wordmark is the monogram on each note */
-  const symPaths = marks[0].getAttribute('d');
-  const cb = marks[0].getBBox();
-  const symVB = [cb.x, cb.y, cb.width, cb.height];
-  const NOTES = [['#3f6b52', '#e4eddc', '#c8913a', '100'], ['#b3946b', '#221c14', '#111d2b', '500'], ['#29434a', '#eae4d9', '#c8913a', '1000']];
-  const wave = (y, a, f, ph) => { let d = 'M12 ' + y; for (let x = 12; x <= 228; x += 6) d += ' L' + x + ' ' + (y + a * Math.sin(x / f + ph)).toFixed(1); return d; };
-  const sc = 46 / symVB[3];
-  const font = 'font-family="TikTok Sans,Arial,sans-serif"';
-  const noteSvg = ([b, ink, acc, val]) => '<svg viewBox="0 0 240 112">'
-    + `<rect width="240" height="112" rx="5" fill="${b}"/><rect x="7" y="7" width="226" height="98" rx="3" fill="none" stroke="${ink}" stroke-opacity=".5" stroke-width="1.4"/>`
-    + [0, 1, 2, 3, 4].map((i) => `<path d="${wave(30 + i * 13, 5, 9 + i, i)}" fill="none" stroke="${ink}" stroke-opacity=".16" stroke-width="1"/>`).join('')
-    + `<circle cx="62" cy="56" r="31" fill="${b}" stroke="${ink}" stroke-opacity=".45" stroke-width="1.2"/><circle cx="62" cy="56" r="26" fill="none" stroke="${ink}" stroke-opacity=".25" stroke-dasharray="2 3"/>`
-    + `<path transform="translate(${62 - (symVB[2] * sc) / 2 - symVB[0] * sc} ${56 - 23 - symVB[1] * sc}) scale(${sc})" fill="${acc}" d="${symPaths}"/>`
-    + `<text x="224" y="34" text-anchor="end" ${font} font-weight="800" font-size="22" fill="${ink}">${val}</text>`
-    + `<text x="224" y="96" text-anchor="end" ${font} font-weight="700" font-size="9" letter-spacing="3" fill="${ink}" fill-opacity=".8">CITADEL</text>`
-    + `<text x="16" y="99" ${font} font-weight="800" font-size="11" fill="${ink}" fill-opacity=".7">${val}</text></svg>`;
-  burst.innerHTML = Array.from({ length: 24 }, (_, i) => `<div class="note">${noteSvg(NOTES[i % 3])}</div>`).join('');
-  const notes = $$('.note', burst);
-
-  const setCount = (o, withFill) => () => {
-    const v = Math.round(o.v);
-    if (count) count.textContent = v;
-    if (pct) pct.textContent = v;
-    if (withFill) fillSvg.style.clipPath = `inset(${100 - o.v}% 0 0 0)`;
-  };
-  function resetLoader() {
-    const st = style();
-    gsap.set(loader, { clipPath: 'inset(0% 0% 0% 0%)' });
-    gsap.set([bgLayer, inner], { autoAlpha: 1 });
-    gsap.set(inner, { scale: 1 });
-    gsap.set(lines, { strokeDasharray: 1, strokeDashoffset: 1 });
-    gsap.set(lineSvg, { autoAlpha: st === 'assemble' ? 0 : 1 });
-    gsap.set(marks, { x: 0, y: 0, rotation: 0, opacity: 1 });
-    gsap.set(fillSvg, { autoAlpha: st === 'fill' || st === 'assemble' ? 1 : 0 });
-    fillSvg.style.clipPath = st === 'fill' ? 'inset(100% 0 0 0)' : 'inset(0 0 0 0)';
-    gsap.set(letters, { yPercent: 0, x: 0, y: 0, rotation: 0, scale: 1, opacity: 1 });
-    gsap.set(gates, { xPercent: 0 });
-    gsap.set(notes, { opacity: 0, x: 0, y: 0, rotation: 0, rotationX: 0, rotationY: 0, scale: 0.2 });
-    gsap.set(bar, { scaleX: 0 });
-    gsap.set(strip, { clipPath: 'inset(100% 0% 0% 0%)' });
-    if (pct) pct.textContent = '0';
-    if (count) count.textContent = '0';
-  }
-  /* what plays while the page loads */
-  function buildIn(slow) {
-    const tl = gsap.timeline(), d = slow ? 1 : 0.45, st = style(), o = { v: 0 };
-    tl.counter = o;
-    if (st === 'assemble') {
-      tl.from(marks, { y: (i) => (i % 2 ? 160 : -160), opacity: 0, duration: 0.95 * d, stagger: 0.08 * d, ease: 'power4.out' }, 0);
-    } else if (st === 'fill') {
-      tl.to(lines, { strokeDashoffset: 0, duration: 0.8 * d, stagger: 0.08 * d, ease: 'power2.inOut' }, 0);
-    } else {
-      tl.to(lines, { strokeDashoffset: 0, duration: 1.1 * d, stagger: 0.14 * d, ease: 'power2.inOut' }, 0)
-        .to(fillSvg, { autoAlpha: 1, duration: 0.6 * d, ease: 'power1.inOut' }, 0.95 * d)
-        .to(lineSvg, { autoAlpha: 0, duration: 0.5 * d }, 1.2 * d);
-    }
-    if (st === 'burst') tl.from(letters, Object.assign({ duration: 1.4 * d, stagger: { each: 0.07, from: 'random' }, ease: 'power3.out' }, scatter), 0.1);
-    else tl.from(letters, { yPercent: 110, duration: 0.8 * d, stagger: 0.05, ease: 'power3.out' }, 0.45 * d);
-    tl.to(o, { v: 86, duration: 1.7 * d, ease: 'power2.out', onUpdate: setCount(o, st === 'fill') }, 0)
-      .to(bar, { scaleX: 0.86, duration: 1.7 * d, ease: 'power2.out' }, 0);
-    if (st === 'counter') tl.to(strip, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3 * d, ease: 'power3.inOut' }, 0.2 * d)
-      .fromTo($('img', strip), { scale: 1.3 }, { scale: 1, duration: 1.9 * d, ease: 'power2.out' }, 0.2 * d);
-    return tl;
-  }
-  /* how the loader leaves the screen */
-  function buildOut(from) {
-    const tl = gsap.timeline(), st = style();
-    const o = (from && from.counter) || { v: 86 };
-    tl.to(o, { v: 100, duration: 0.4, ease: 'power1.out', onUpdate: setCount(o, st === 'fill') }).to(bar, { scaleX: 1, duration: 0.4, ease: 'power2.out' }, '<');
-    if (reduce) return tl.to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.01 });
-    if (st === 'burst') {
-      tl.addLabel('boom', '+=0.1')
-        .set(notes, { opacity: 1 }, 'boom')
-        .to(notes, { x: () => R(-0.6, 0.6) * innerWidth, y: () => R(-0.55, 0.35) * innerHeight, rotation: () => R(-260, 260), rotationX: () => R(-70, 70), rotationY: () => R(-70, 70), scale: () => R(0.8, 1.3), duration: 1.1, ease: 'power3.out', stagger: { each: 0.018, from: 'random' } }, 'boom')
-        .to(notes, { y: '+=' + innerHeight * 0.75, rotation: '+=90', rotationX: '+=180', duration: 1.6, ease: 'power1.in', stagger: { each: 0.02, from: 'random' } }, 'boom+=0.9')
-        .to(notes, { opacity: 0, duration: 0.5, stagger: { each: 0.015, from: 'random' } }, 'boom+=1.6')
-        .to(inner, { scale: 1.25, autoAlpha: 0, duration: 0.55, ease: 'power2.in' }, 'boom')
-        .to(bgLayer, { autoAlpha: 0, duration: 0.9, ease: 'power2.inOut' }, 'boom+=0.25');
-    } else if (st === 'gates') {
-      tl.to(inner, { scale: 0.9, autoAlpha: 0, duration: 0.45, ease: 'power2.in' }, '+=0.15')
-        .to(gates[0], { xPercent: -101, duration: 1.2, ease: 'power4.inOut' }, '-=0.15')
-        .to(gates[1], { xPercent: 101, duration: 1.2, ease: 'power4.inOut' }, '<');
-    } else if (st === 'assemble') {
-      tl.to(marks, { y: (i) => (i % 2 ? -60 : 60), opacity: 0, duration: 0.45, stagger: 0.04, ease: 'power2.in' }, '+=0.1')
-        .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1, ease: 'power4.inOut' }, '-=0.25');
-    } else {
-      tl.to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1, ease: 'power4.inOut' }, '+=0.1');
-    }
-    return tl;
-  }
-  /* covering the screen before going to another page */
-  function buildCover() {
-    const tl = gsap.timeline(), st = style(), q = reduce ? 0.01 : 1;
-    resetLoader();
-    gsap.set(fillSvg, { autoAlpha: 1 });
-    gsap.set(lineSvg, { autoAlpha: 0 });
-    if (st === 'fill') fillSvg.style.clipPath = 'inset(100% 0 0 0)';
-    if (st === 'gates') {
-      gsap.set(gates[0], { xPercent: -101 }); gsap.set(gates[1], { xPercent: 101 }); gsap.set(inner, { autoAlpha: 0 });
-      tl.to(gates, { xPercent: 0, duration: 0.8 * q, ease: 'power4.inOut' }).to(inner, { autoAlpha: 1, duration: 0.3 * q });
-    } else if (st === 'burst') {
-      gsap.set(bgLayer, { autoAlpha: 0 });
-      tl.to(bgLayer, { autoAlpha: 1, duration: 0.6 * q, ease: 'power2.inOut' })
-        .from(letters, Object.assign({ duration: 0.7 * q, stagger: { each: 0.04, from: 'random' }, ease: 'power3.out' }, scatter), '-=0.25');
-    } else {
-      gsap.set(loader, { clipPath: 'inset(100% 0% 0% 0%)' });
-      tl.to(loader, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8 * q, ease: 'power4.inOut' });
-      if (st === 'assemble') tl.from(marks, { y: (i) => (i % 2 ? 90 : -90), opacity: 0, duration: 0.5 * q, stagger: 0.04, ease: 'power3.out' }, '-=0.3');
-    }
-    const o = { v: 0 };
-    tl.to(o, { v: 100, duration: 0.55 * q, onUpdate: setCount(o, st === 'fill') }, '-=0.2').to(bar, { scaleX: 1, duration: 0.55 * q, ease: 'power2.inOut' }, '<');
-    if (st === 'counter') tl.to(strip, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55 * q, ease: 'power3.inOut' }, '<');
-    return tl;
-  }
-  function intro() {
-    resetLoader();
-    const tl = buildIn(first && !reduce);
-    const played = new Promise((r) => tl.eventCallback('onComplete', r));
-    return Promise.all([played, loaded, fontsReady]).then(() => new Promise((res) => { buildOut(tl).eventCallback('onComplete', () => { ready(); res(); }); }));
-  }
-  function leave(url) {
-    root.classList.remove('is-ready');
-    buildCover().eventCallback('onComplete', () => { location.href = url; });
-  }
-  /* choosing a loading screen in the look panel plays it once */
-  previewLoader = () => {
-    root.classList.remove('is-ready');
-    buildCover().eventCallback('onComplete', () => { buildOut(null).eventCallback('onComplete', ready); });
-  };
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href]');
-    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
-    const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || !/\.html$|\/$/.test(url.pathname)) return;
-    if (url.pathname === location.pathname && url.hash) return;
-    e.preventDefault();
-    setMenu(false);
-    leave(url.href);
-  });
-  addEventListener('pageshow', (e) => { if (e.persisted) ready(); });
 
   /* ---------- helpers ---------- */
   const splitWords = (el) => {
@@ -277,10 +92,8 @@
     gsap.to(o, Object.assign({ v: end, duration: 1.8, ease: 'power2.out', onUpdate: () => { el.textContent = Math.round(o.v) + suffix; } }, opts));
   };
 
-  /* entrance of the first screen, played after the loader lifts */
+  /* entrance of the first screen, played as soon as the page is ready */
   const entrance = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
-  /* safety: if animation frames are throttled (background tab), never leave the page behind the loader */
-  const failsafe = setTimeout(() => { if (!root.classList.contains('is-ready')) { ready(); entrance.progress(1); refresh(); } }, 7000);
 
   const mm = gsap.matchMedia();
   mm.add({ motion: '(prefers-reduced-motion: no-preference)', desk: '(min-width: 821px)' }, (ctx) => {
@@ -350,6 +163,17 @@
       },
       cta(sec) {
         $$('.cta__ring', sec).forEach((r, i) => gsap.fromTo(r, { scale: 0.5, opacity: 0 }, { scale: 1.1 + i * 0.1, opacity: 1, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom bottom', scrub: true } }));
+      },
+      /* the value chain: the gold line draws with the scroll and lights each step as it arrives */
+      chain(sec) {
+        const draw = $('.chain__draw', sec), steps = $$('.chain__step', sec);
+        const track = $('.chain__track', sec);
+        /* each step lights when the line reaches its dot: the dot's share of the track width (phones: its order) */
+        const at = (st, i) => (track.clientWidth && st.offsetLeft ? st.offsetLeft / track.clientWidth : i / steps.length);
+        const light = (p) => steps.forEach((st, i) => st.classList.toggle('is-lit', p >= at(st, i) - 0.005));
+        const set = (p) => { draw.style.strokeDasharray = '1'; draw.style.strokeDashoffset = String(1 - p); light(p); };
+        set(0);
+        ScrollTrigger.create({ trigger: sec, start: 'top 60%', end: 'bottom 70%', onUpdate: (self) => set(self.progress), onLeave: () => set(1), onLeaveBack: () => set(0) });
       },
       abhero(sec) {
         const win = $('.abhero__win', sec), img = $('img', win), w1 = $('.abhero__w--1', sec), w2 = $('.abhero__w--2', sec);
@@ -425,6 +249,10 @@
       if (stacked.length && desk) stacked.slice(0, -1).forEach((card, i) => {
         gsap.fromTo(card, { scale: 1, filter: 'brightness(1)' }, { scale: 0.94, filter: 'brightness(0.55)', ease: 'none', immediateRender: false, scrollTrigger: { trigger: stacked[i + 1], start: 'top 85%', end: 'top 25%', scrub: true } });
       });
+      /* the company legend lights the company that runs the vertical in view */
+      const legend = $$('.vlegend [data-v]', sec);
+      if (legend.length) $$('.company[data-v]', sec).forEach((card) => ScrollTrigger.create({ trigger: card, start: 'top 55%', end: 'bottom 45%',
+        onToggle: (self) => { if (self.isActive) legend.forEach((l) => l.classList.toggle('is-on', l.dataset.v.split(' ').includes(card.dataset.v))); } }));
       stacked.forEach((c) => {
         const img = $('.pic img', c), text = $('.company__text > *, :scope > h3, :scope > p', c);
         const st = { trigger: c, start: 'top bottom', end: 'top 35%', scrub: true };
@@ -469,14 +297,15 @@
     gsap.from('.foot__top > *', { y: 30, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.foot', start: 'top 85%' } });
 
     /* magnetic buttons on desktop pointers */
-    if (fine) $$('.btn, .nav__cta, .theme__toggle').forEach((b) => {
+    if (fine) $$('.btn, .nav__cta').forEach((b) => {
       const xTo = gsap.quickTo(b, 'x', { duration: 0.5, ease: 'power3.out' }), yTo = gsap.quickTo(b, 'y', { duration: 0.5, ease: 'power3.out' });
       b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); xTo((e.clientX - r.left - r.width / 2) * 0.22); yTo((e.clientY - r.top - r.height / 2) * 0.32); });
       b.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
     });
   });
 
-  intro().then(() => { clearTimeout(failsafe); entrance.play(0); refresh(); });
+  ready();
+  requestAnimationFrame(() => { entrance.play(0); refresh(); });
   document.fonts && document.fonts.ready.then(refresh);
   addEventListener('load', refresh);
 })();
