@@ -1,0 +1,23 @@
+{
+  "name": "citadel-website",
+  "version": "1.0.0",
+  "description": "Citadel Corporation website",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SHEROZK/CitadelC.git"
+  },
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/SHEROZK/CitadelC/issues"
+  },
+  "homepage": "https://github.com/SHEROZK/CitadelC#readme",
+  "devDependencies": {
+    "html-minifier-terser": "^7.2.0",
+    "javascript-obfuscator": "^5.10.1",
+    "lightningcss": "^1.33.0"
+  },
+  "private": true
+}

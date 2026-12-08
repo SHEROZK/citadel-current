@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Manrope:wght@300;400;500;600&family=TikTok+Sans:wdth,wght@75..150,300..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261202c">
 </head>
 <body data-page="contact">
 <div class="bgart" aria-hidden="true"></div>
@@ -36,86 +36,57 @@
 
 <header class="nav" id="nav">
   <a class="nav__logo" href="index.html" aria-label="Citadel Corporation, home"><b>Citadel</b><span class="nav__sub">Corporation</span></a>
-  <nav class="nav__links" aria-label="Main"><a href="about.html">About</a><a href="verticals.html">Verticals</a><a href="approach.html">Approach</a><a class="nav__cta" href="contact.html" aria-current="page">Contact us</a></nav>
+  <nav class="nav__links" aria-label="Main"><a href="about.html">About</a><a href="verticals.html">Sectors</a><a href="approach.html">Approach</a><a class="nav__cta" href="contact.html" aria-current="page">Contact us</a></nav>
   <button class="nav__menu" id="menuBtn" aria-expanded="false" aria-controls="mnav"><span>Menu</span><i></i></button>
 </header>
 <nav class="mnav" id="mnav" aria-label="Mobile">
-  <a href="index.html">Home</a><a href="about.html">About</a><a href="verticals.html">Verticals</a><a href="approach.html">Approach</a><a href="contact.html">Contact us</a>
+  <a href="index.html">Home</a><a href="about.html">About</a><a href="verticals.html">Sectors</a><a href="approach.html">Approach</a><a href="contact.html">Contact us</a>
   <p>info@citadelcorporation.com</p>
 </nav>
 
 <main id="main">
-  <section class="phero">
-    <img class="phero__img" src="assets/photos/skyline-clouds.webp" alt="A distant city skyline across the water under white clouds" width="2400" height="1400" fetchpriority="high">
-    <div class="phero__scrim" aria-hidden="true"></div>
-    <div class="phero__body">
-      <h1 data-split>Let’s start a conversation</h1>
-      <div class="phero__text"><p data-r>Partnerships, investments, careers or press: tell us what you have in mind and we will route it to the right team.</p><div data-r><a class="btn btn--light" href="#write"><span>Write to us</span><span class="btn__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div></div>
-    </div>
-  </section>
-
-  <section class="sec wrap contact" id="write">
+  <section class="wrap contact contact--solo" id="write">
     <div>
-      <h2 class="display" data-split>Write to the right desk</h2>
+      <h1 class="display" data-split>Write to the right desk</h1>
       <ul class="routes">
         <li data-r><span>Partnerships and investment</span><a href="mailto:info@citadelcorporation.com">info@citadelcorporation.com</a></li>
         <li data-r><span>Careers</span><a href="mailto:hr@citadelcorporation.com">hr@citadelcorporation.com</a></li>
         <li data-r><span>Support for partners</span><a href="mailto:support@citadelcorporation.com">support@citadelcorporation.com</a></li>
+        <!-- Phone: add the number when confirmed, e.g.
+        <li data-r><span>Phone</span><a href="tel:+971000000000">+971 0 000 0000</a></li> -->
       </ul>
     </div>
     <form class="form" id="form" data-r novalidate>
       <div class="form__row">
-        <div class="fld"><input id="f-name" name="name" placeholder=" " required autocomplete="name"><label for="f-name">Full name</label></div>
-        <div class="fld"><input id="f-email" name="email" type="email" placeholder=" " required autocomplete="email"><label for="f-email">Email address</label></div>
+        <div class="fld"><input id="f-name" name="name" placeholder=" " required autocomplete="name"><label for="f-name">Name</label></div>
+        <div class="fld"><input id="f-company" name="company" placeholder=" " autocomplete="organization"><label for="f-company">Business name</label></div>
       </div>
       <div class="form__row">
-        <div class="fld"><input id="f-company" name="company" placeholder=" " autocomplete="organization"><label for="f-company">Company</label></div>
-        <div class="fld fld--select"><select id="f-topic" name="topic"><option>Partnership</option><option>Investment opportunity</option><option>Careers</option><option>Press</option><option>Something else</option></select><label for="f-topic">Topic</label></div>
+        <div class="fld"><input id="f-email" name="email" type="email" placeholder=" " required autocomplete="work email"><label for="f-email">Corporate email</label></div>
+        <div class="fld fld--select"><select id="f-topic" name="topic"><option>Partnership</option><option>Investment opportunity</option><option>Careers</option><option>Press</option><option>Something else</option></select><label for="f-topic">Enquiry type</label></div>
       </div>
-      <div class="fld"><textarea id="f-msg" name="message" placeholder=" " required></textarea><label for="f-msg">How can we help?</label></div>
+      <div class="fld"><textarea id="f-msg" name="message" placeholder=" " required></textarea><label for="f-msg">Message</label></div>
+      <label class="consent"><input type="checkbox" name="consent" required><span>I agree to Citadel Corporation using these details to respond to my enquiry, as set out in the <a href="#">Privacy Policy</a>.</span></label>
       <p class="form__note" id="formNote">Sending opens your email app with this message filled in.</p>
       <p class="form__ok" role="status">Your email app should now be open with the message ready to send.</p>
       <div><button class="btn" type="submit"><span>Send message</span><span class="btn__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>
     </form>
-  </section>
-
-  <section class="sec field offices">
-    <div class="wrap">
-      <header class="head"><h2 class="display" data-split>Five offices, four continents</h2></header>
-      <ul class="offices__list" id="clocks">
-        <li data-tz="Europe/Zurich"><span class="city">Zug</span><span class="country">Switzerland</span><time>--:--:--</time></li>
-        <li data-tz="Indian/Mauritius"><span class="city">Port Louis</span><span class="country">Mauritius</span><time>--:--:--</time></li>
-        <li data-tz="America/New_York"><span class="city">Dover</span><span class="country">United States</span><time>--:--:--</time></li>
-        <li data-tz="Asia/Dubai"><span class="city">Dubai</span><span class="country">United Arab Emirates</span><time>--:--:--</time></li>
-        <li data-tz="Europe/Madrid"><span class="city">Barcelona</span><span class="country">Spain</span><time>--:--:--</time></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="sec wrap">
-    <header class="head"><h2 class="display" data-split>What happens next</h2><p class="lead" data-r>No forms lost in a queue. Here is what happens after you write.</p></header>
-    <ol class="next">
-      <li data-r><span>First</span><b>We read it</b><p>Every message is read by a person, not filtered by software.</p></li>
-      <li data-r><span>Then</span><b>We route it</b><p>It goes to the team that covers your sector or request.</p></li>
-      <li data-r><span>Finally</span><b>We reply</b><p>If there is a fit, we suggest a call to talk it through.</p></li>
-    </ol>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot__top">
     <div class="foot__brand"><a class="nav__logo" href="index.html" aria-label="Citadel Corporation, home"><b>Citadel</b><span class="nav__sub">Corporation</span></a><p>A multi-sector business group in global trading, mining, real estate and private investment, with offices on four continents.</p></div>
-    <nav aria-label="Footer"><p class="foot__h">Company</p><a href="about.html">About</a><a href="verticals.html">Verticals</a><a href="approach.html">Approach</a><a href="contact.html">Contact us</a></nav>
-    <nav aria-label="Legal"><p class="foot__h">Legal</p><a href="#">Privacy Policy</a><a href="#">Terms &amp; Conditions</a><a href="#">Corporate Disclaimer</a><a href="#">Cookie Policy</a><a href="#">Intellectual Property</a><a href="#">Acceptable Use Policy</a></nav>
-    <nav aria-label="Investor relations"><p class="foot__h">Investor Relations</p><a href="#">Investor Disclaimer</a><a href="contact.html">Investment Enquiries</a><a href="#">Conflicts of Interest</a></nav>
+    <nav aria-label="Footer"><p class="foot__h">Company</p><a href="about.html">About</a><a href="verticals.html">Sectors</a><a href="approach.html">Approach</a><a href="contact.html">Contact us</a></nav>
+    <nav aria-label="Legal"><p class="foot__h">Legal</p><a href="#">Privacy Policy</a><a href="#">Terms &amp; Conditions</a><a href="#">Corporate Disclaimer</a><a href="#">Investor Disclaimer</a></nav>
     <div><p class="foot__h">Get in touch</p><a href="mailto:info@citadelcorporation.com">info@citadelcorporation.com</a><a href="mailto:hr@citadelcorporation.com">hr@citadelcorporation.com</a></div>
   </div>
-  <p class="wrap foot__base"><span>© Citadel Corporation 2026</span><span>Demo build. Photographs are placeholders.</span></p>
+  <p class="wrap foot__base"><span>© Citadel Corporation 2026</span><span class="foot__links"><a href="#">Cookie Policy</a><a href="intellectual-property.html#photography">Photo credits</a></span></p>
 </footer>
 
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-<script src="main.js"></script>
+<script src="main.js?v=20261202c"></script>
 </body>
 </html>

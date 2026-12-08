@@ -19,7 +19,6 @@
   menuBtn.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (!panel.hidden) { openPanel(false); toggle.focus(); }
     if (root.classList.contains('menu-open')) { setMenu(false); menuBtn.focus(); }
   });
 
@@ -37,8 +36,8 @@
   const form = $('#form');
   if (form) form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const bad = $$('[required]', form).find((f) => !f.value.trim() || (f.type === 'email' && !/^\S+@\S+\.\S+$/.test(f.value)));
-    if (bad) { bad.focus(); $('#formNote').textContent = 'Please fill in your name, a valid email address and a message.'; return; }
+    const bad = $$('[required]', form).find((f) => (f.type === 'checkbox' ? !f.checked : !f.value.trim()) || (f.type === 'email' && !/^\S+@\S+\.\S+$/.test(f.value)));
+    if (bad) { bad.focus(); $('#formNote').textContent = bad.type === 'checkbox' ? 'Please agree to the privacy terms so we can reply.' : 'Please fill in your name, a valid corporate email address and a message.'; return; }
     const v = (n) => form.elements[n].value.trim();
     const body = `${v('message')}\n\n${v('name')}${v('company') ? ', ' + v('company') : ''}\n${v('email')}`;
     location.href = `mailto:info@citadelcorporation.com?subject=${encodeURIComponent(v('topic') + ' enquiry from ' + v('name'))}&body=${encodeURIComponent(body)}`;
@@ -102,7 +101,7 @@
 
     /* nav: solid after the first screen, hides on the way down, returns on the way up */
     const firstScreen = $('.hero, .phero, .abhero');
-    ScrollTrigger.create({ trigger: firstScreen, start: 'bottom 90px', onEnter: () => nav.classList.add('is-solid'), onLeaveBack: () => nav.classList.remove('is-solid') });
+    if (firstScreen) ScrollTrigger.create({ trigger: firstScreen, start: 'bottom 90px', onEnter: () => nav.classList.add('is-solid'), onLeaveBack: () => nav.classList.remove('is-solid') });
     ScrollTrigger.create({ start: 200, end: 'max', onUpdate: (s) => nav.classList.toggle('is-hidden', s.direction === 1 && s.scroll() > 600 && !root.classList.contains('menu-open')), onLeaveBack: () => nav.classList.remove('is-hidden') });
 
     gsap.to('.bgart', { yPercent: -5, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 1 } });
@@ -134,9 +133,7 @@
         entrance.from('#heroMedia', { scale: 1.12, duration: 4, ease: 'power2.out' }, 0)
           .from('.hero__title .line > span', { yPercent: 112, duration: 1.3, stagger: 0.14, ease: 'power4.out' }, 0.2)
           .from('.hero__foot > *', { y: 28, opacity: 0, duration: 0.9, stagger: 0.12 }, 0.8)
-          .from('.hero__stats li', { y: 22, opacity: 0, duration: 0.8, stagger: 0.09 }, 1.0)
           .from('.hero__dots i', { opacity: 0, x: 12, duration: 0.6, stagger: 0.06 }, 1.1);
-        $$('.hero__stats [data-count]', sec).forEach((el, i) => entrance.add(() => countUp(el, {}), 1.05 + i * 0.09));
         gsap.to('#heroMedia', { yPercent: 16, ease: 'none', scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom top', scrub: true } });
         gsap.to('.hero__body', { yPercent: -14, opacity: 0, ease: 'none', scrollTrigger: { trigger: sec, start: 'top top', end: '70% top', scrub: true } });
       },
@@ -187,9 +184,7 @@
           .fromTo(img, { scale: 1.25 }, { scale: 1, ease: 'power2.inOut', duration: 1, immediateRender: false }, 0)
           .fromTo(w1, { yPercent: 0, xPercent: 0, opacity: 1 }, { yPercent: -160, xPercent: -18, opacity: 0, ease: 'power2.in', duration: 0.7, immediateRender: false }, 0.1)
           .fromTo(w2, { yPercent: 0, xPercent: 0, opacity: 1 }, { yPercent: 160, xPercent: 18, opacity: 0, ease: 'power2.in', duration: 0.7, immediateRender: false }, 0.1)
-          .fromTo('.abhero__shade', { opacity: 0 }, { opacity: 1, duration: 0.5, immediateRender: false }, 0.55)
-          .fromTo('.abhero__copy', { opacity: 0 }, { opacity: 1, duration: 0.4, immediateRender: false }, 0.75)
-          .fromTo('.abhero__copy > *', { y: 40 }, { y: 0, stagger: 0.1, duration: 0.4, immediateRender: false }, 0.75);
+          .fromTo('.abhero__shade', { opacity: 0 }, { opacity: 1, duration: 0.5, immediateRender: false }, 0.55);
       },
       manifesto(sec) {
         const words = wrapWords($('#manifesto', sec));
@@ -216,12 +211,13 @@
         }
         rows.forEach((li) => gsap.from($$('span, h3, p', li), { y: 40, opacity: 0, duration: 1, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: li, start: 'top 88%' } }));
       },
+      /* governance: the columns rise right to left, then each gets its battlements and stands as a citadel tower */
       'pillars-sec'(sec) {
-        const cols = $$('.pillar__col', sec);
-        gsap.fromTo(cols, { scaleY: 0 }, { scaleY: 1, stagger: 0.15, ease: 'power2.out', scrollTrigger: { trigger: '#pillars', start: 'top 85%', end: 'bottom 60%', scrub: 0.8 } });
-        gsap.from($$('.pillar__cap', sec), { scaleX: 0.3, opacity: 0, stagger: 0.15, ease: 'none', scrollTrigger: { trigger: '#pillars', start: 'top 70%', end: 'bottom 55%', scrub: 0.8 } });
-        gsap.from($$('.pillar h3, .pillar p', sec), { y: 24, opacity: 0, duration: 0.9, stagger: 0.06, ease: 'power3.out', scrollTrigger: { trigger: '#pillars', start: 'bottom 85%' } });
-        gsap.from('.plinth', { y: 40, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.plinth', start: 'top 92%' } });
+        const rtl = (each) => ({ each, from: 'end' });
+        gsap.fromTo($$('.pillar__col', sec), { scaleY: 0 }, { scaleY: 1, stagger: rtl(0.15), ease: 'power2.out', scrollTrigger: { trigger: '#pillars', start: 'top 95%', end: 'top 50%', scrub: 0.8 } });
+        gsap.from($$('.pillar__cap', sec), { scaleX: 0.3, opacity: 0, stagger: rtl(0.15), ease: 'none', scrollTrigger: { trigger: '#pillars', start: 'top 85%', end: 'top 48%', scrub: 0.8 } });
+        gsap.from($$('.pillar__crown', sec), { scaleY: 0, opacity: 0, stagger: rtl(0.12), ease: 'none', scrollTrigger: { trigger: '#pillars', start: 'top 75%', end: 'top 46%', scrub: 0.8 } });
+        gsap.from($$('.pillar', sec).reverse().flatMap((p) => $$('h3, p', p)), { y: 24, opacity: 0, duration: 0.9, stagger: 0.06, ease: 'power3.out', scrollTrigger: { trigger: '#pillars', start: 'bottom 85%' } });
       },
       htrack(sec) {
         const track = $('#hTrack');
