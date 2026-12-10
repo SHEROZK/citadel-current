@@ -13,10 +13,31 @@
   const ready = () => root.classList.add('is-ready');
   if (!hasGsap) { ready(); }
 
+  /* ---------- about: the chapter in the middle of the screen sets the photograph beside it ---------- */
+  const chapters = $$('#story .chapter');
+  if (chapters.length && 'IntersectionObserver' in window) {
+    const pics = $$('#story .story__pic'), marks = $$('#story .story__index li');
+    const show = (i) => [chapters, pics, marks].forEach((set) => set.forEach((el, k) => el.classList.toggle('is-on', k === i)));
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && show(chapters.indexOf(e.target))), { rootMargin: '-45% 0px -45% 0px' });
+    chapters.forEach((c) => io.observe(c));
+    $('#story').classList.add('is-live');
+  }
+
   /* ---------- mobile menu ---------- */
   const menuBtn = $('#menuBtn');
-  const setMenu = (open) => { root.classList.toggle('menu-open', open); menuBtn.setAttribute('aria-expanded', String(open)); $('span', menuBtn).textContent = open ? 'Close' : 'Menu'; document.body.style.overflow = open ? 'hidden' : ''; };
+  const mnav = $('#mnav');
+  const setMenu = (open) => {
+    root.classList.toggle('menu-open', open); menuBtn.setAttribute('aria-expanded', String(open)); $('span', menuBtn).textContent = open ? 'Close' : 'Menu';
+    root.style.overflow = document.body.style.overflow = open ? 'hidden' : '';
+  };
   menuBtn.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
+  /* the current page is marked in the menu; choosing any link closes it */
+  const here = location.pathname.split('/').pop() || 'index.html';
+  $$('a', mnav).forEach((a) => {
+    if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page');
+    a.addEventListener('click', () => setMenu(false));
+  });
+  matchMedia('(min-width: 821px)').addEventListener('change', (e) => e.matches && setMenu(false));
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (root.classList.contains('menu-open')) { setMenu(false); menuBtn.focus(); }
@@ -34,6 +55,7 @@
 
   /* ---------- contact form: compose an email (no server behind this demo) ---------- */
   const form = $('#form');
+  if (form) $('#formNote').setAttribute('aria-live', 'polite');
   if (form) form.addEventListener('submit', (e) => {
     e.preventDefault();
     const bad = $$('[required]', form).find((f) => (f.type === 'checkbox' ? !f.checked : !f.value.trim()) || (f.type === 'email' && !/^\S+@\S+\.\S+$/.test(f.value)));
@@ -131,6 +153,7 @@
     const special = {
       hero(sec) {
         entrance.from('#heroMedia', { scale: 1.12, duration: 4, ease: 'power2.out' }, 0)
+          .from('.hero__meta', { y: 16, opacity: 0, duration: 0.9 }, 0.1)
           .from('.hero__title .line > span', { yPercent: 112, duration: 1.3, stagger: 0.14, ease: 'power4.out' }, 0.2)
           .from('.hero__foot > *', { y: 28, opacity: 0, duration: 0.9, stagger: 0.12 }, 0.8)
           .from('.hero__dots i', { opacity: 0, x: 12, duration: 0.6, stagger: 0.06 }, 1.1);
@@ -194,12 +217,6 @@
           gsap.from(f, { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.4, ease: 'power3.inOut', scrollTrigger: { trigger: f, start: 'top 90%' } });
         });
       },
-      promises(sec) {
-        const ps = $$('.panel', sec);
-        const open = (p) => ps.forEach((x) => x.classList.toggle('is-on', x === p));
-        ps.forEach((p) => { p.addEventListener('mouseenter', () => open(p)); p.addEventListener('focus', () => open(p)); p.addEventListener('click', () => open(p)); });
-        gsap.from(ps, { y: 80, opacity: 0, duration: 1.2, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '#panels', start: 'top 85%' } });
-      },
       partnering(sec) {
         const cur = $('#plistCursor'), img = $('img', cur), rows = $$('#plist li', sec);
         if (fine && desk) {
@@ -217,7 +234,7 @@
         gsap.fromTo($$('.pillar__col', sec), { scaleY: 0 }, { scaleY: 1, stagger: rtl(0.15), ease: 'power2.out', scrollTrigger: { trigger: '#pillars', start: 'top 95%', end: 'top 50%', scrub: 0.8 } });
         gsap.from($$('.pillar__cap', sec), { scaleX: 0.3, opacity: 0, stagger: rtl(0.15), ease: 'none', scrollTrigger: { trigger: '#pillars', start: 'top 85%', end: 'top 48%', scrub: 0.8 } });
         gsap.from($$('.pillar__crown', sec), { scaleY: 0, opacity: 0, stagger: rtl(0.12), ease: 'none', scrollTrigger: { trigger: '#pillars', start: 'top 75%', end: 'top 46%', scrub: 0.8 } });
-        gsap.from($$('.pillar', sec).reverse().flatMap((p) => $$('h3, p', p)), { y: 24, opacity: 0, duration: 0.9, stagger: 0.06, ease: 'power3.out', scrollTrigger: { trigger: '#pillars', start: 'bottom 85%' } });
+        gsap.from($$('.pillar', sec).reverse().flatMap((p) => $$('h3, p', p)), { y: 24, opacity: 0, duration: 0.9, stagger: 0.04, ease: 'power3.out', scrollTrigger: { trigger: '#pillars', start: 'top 80%' } });
       },
       htrack(sec) {
         const track = $('#hTrack');

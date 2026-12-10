@@ -7,6 +7,9 @@
     "url": "git+https://github.com/SHEROZK/CitadelC.git"
   },
   "type": "commonjs",
+  "scripts": {
+    "smoke": "node scripts/content-smoke.js"
+  },
   "bugs": {
     "url": "https://github.com/SHEROZK/CitadelC/issues"
   },
