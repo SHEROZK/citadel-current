@@ -1,5 +1,5 @@
 /* Citadel Corporation website: shared behaviour for every page.
-   1. Plain behaviour that never depends on GSAP: header, menu, clocks, form, verticals index, story, ticker.
+   1. Plain behaviour that never depends on GSAP: header, menu, clocks, form, verticals index, story panels, ticker.
    2. Motion, in two separate contexts that set up and tear down as the breakpoint or the motion preference changes:
       desktop (821px+): the full GSAP layer, pinned sections and scrubbed scenes;
       phones and tablets (820px and below): lighter reveals on IntersectionObserver and CSS, plus one GSAP parallax.
@@ -37,7 +37,7 @@
     else if (travel < -14) hidden = false;
     const dark = solid && darkZones.some((z) => { const r = z.getBoundingClientRect(); return r.top <= h / 2 && r.bottom >= h / 2; });
     setState('solid', 'is-solid', solid); setState('hidden', 'is-hidden', !!hidden); setState('dark', 'is-dark', dark);
-    /* sticky bars below the header (the story progress bar) sit under it only while it shows */
+    /* sticky bars below the header (the sector legend) sit under it only while it shows */
     root.style.setProperty('--nav-offset', hidden ? '0px' : `${h}px`);
   }
   const queueNav = () => { if (!queued) { queued = true; requestAnimationFrame(updateNav); } };
@@ -107,14 +107,36 @@
     vItems.forEach((li) => vio.observe(li));
   }
 
-  /* ---------- about: the chapter in the middle of the screen sets the photograph (desktop) or the progress bar (phones) ---------- */
-  const chapters = $$('#story .chapter');
-  if (chapters.length && 'IntersectionObserver' in window) {
-    const pics = $$('#story .story__pic'), marks = $$('#story .story__index li');
-    const show = (i) => [chapters, pics, marks].forEach((set) => set.forEach((el, k) => el.classList.toggle('is-on', k === i)));
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && show(chapters.indexOf(e.target))), { rootMargin: '-45% 0px -45% 0px' });
-    chapters.forEach((c) => io.observe(c));
-    $('#story').classList.add('is-live');
+  /* ---------- about: our story panels, one open at a time; hover, keyboard focus or a tap opens another ---------- */
+  const panels = $$('#panels .panel');
+  const openPanel = (p) => panels.forEach((x) => x.classList.toggle('is-on', x === p));
+  panels.forEach((p) => ['mouseenter', 'focus', 'click'].forEach((ev) => p.addEventListener(ev, () => openPanel(p))));
+  /* phones: the panels become a swipeable row; the tabs jump to a chapter and follow the swipe, the gold line tracks progress */
+  const strip = $('#panels'), tabs = $$('#panelsNav button');
+  if (strip && tabs.length) {
+    const step = () => panels[1].offsetLeft - panels[0].offsetLeft;
+    tabs.forEach((t, i) => t.addEventListener('click', () => strip.scrollTo({ left: i * step(), behavior: reduce() ? 'auto' : 'smooth' })));
+    let pending = false;
+    strip.addEventListener('scroll', () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        pending = false;
+        const max = strip.scrollWidth - strip.clientWidth;
+        strip.parentElement.style.setProperty('--p', max > 0 ? (strip.scrollLeft / max).toFixed(3) : 0);
+        const cur = Math.round(strip.scrollLeft / step());
+        tabs.forEach((t, i) => t.classList.toggle('is-current', i === cur));
+      });
+    }, { passive: true });
+  }
+
+  /* ---------- about, phones and tablets: the governance principle being read raises its tower in the pinned skyline ---------- */
+  const pillarHeads = $$('#pillars .pillar h3');
+  if (pillarHeads.length && 'IntersectionObserver' in window) {
+    const lift = (i) => pillarHeads.forEach((h, k) => h.parentElement.classList.toggle('is-on', k === i));
+    lift(0);
+    const pio = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && lift(pillarHeads.indexOf(e.target))), { rootMargin: '-38% 0px -52% 0px' });
+    pillarHeads.forEach((h) => pio.observe(h));
   }
 
   /* ---------- sector ticker: the track holds its names twice, so moving it by half its width loops without a seam.
@@ -174,13 +196,13 @@
     if (!('IntersectionObserver' in window)) return;
     const firstScreenSel = '.hero, .phero, .abhero';
     const marked = [];
-    /* only elements that are actually laid out on this screen size are watched (the sector legend is hidden on phones) */
+    /* only elements that are actually laid out on this screen size are watched */
     const mark = (el, ...cls) => { if (el && !el.closest(firstScreenSel) && el.getClientRects().length) { el.classList.add('rv', ...cls); marked.push(el); } };
 
     $$('main [data-split]').forEach((h) => { splitWords(h); mark(h); });
     $$('main [data-r], .htrack__intro .lead').forEach((el) => mark(el));
     $$('main [data-pic]').forEach((el) => mark(el, 'rv--pic'));
-    $$('.company, .offices__list li, .chapter__pic, .chapter__title, .chapter__line, .chapter__body, .pillar, .principle, .steps li, .vindex__list li, .legal__body section, .foot__top > *').forEach((el) => mark(el));
+    $$('.company, .offices__list li, .panel, .pillar, .principle, .steps li, .vindex__list li, .legal__body section, .foot__top > *').forEach((el) => mark(el));
     $$('.company').forEach((c) => $$('.company__text > *', c).forEach((el, i) => el.style.setProperty('--ci', i)));
 
     /* items that arrive together enter one after another */
@@ -197,6 +219,13 @@
     });
     root.classList.add('mo'); /* the hidden start states only apply once everything above is in place */
 
+    /* the company legend lights the company that runs the sector card crossing the middle of the screen */
+    const legend = $$('.vlegend [data-v]');
+    const lit = legend.length ? new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) legend.forEach((l) => l.classList.toggle('is-on', l.dataset.v.split(' ').includes(e.target.dataset.v)));
+    }), { rootMargin: '-45% 0px -45% 0px' }) : null;
+    if (lit) $$('.company[data-v]').forEach((c) => lit.observe(c));
+
     const ctx = hasGsap ? gsap.context(() => {
       /* one restrained parallax: the home photograph drifts as the hero scrolls away */
       if ($('#heroMedia')) gsap.to('#heroMedia', { yPercent: 9, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
@@ -205,6 +234,7 @@
 
     return () => {
       io.disconnect();
+      lit && lit.disconnect();
       ctx && ctx.revert();
       root.classList.remove('mo');
       marked.forEach((el) => { el.classList.remove('rv', 'rv--pic', 'is-in'); el.style.removeProperty('--rd'); });
@@ -246,7 +276,6 @@
     const special = {
       hero(sec) {
         if (withIntro) entrance.from('#heroMedia', { scale: 1.12, duration: 4, ease: 'power2.out' }, 0)
-          .from('.hero__meta', { y: 16, opacity: 0, duration: 0.9 }, 0.1)
           .from('.hero__title .line > span', { yPercent: 112, duration: 1.3, stagger: 0.14, ease: 'power4.out' }, 0.2)
           .from('.hero__foot > *', { y: 28, opacity: 0, duration: 0.9, stagger: 0.12 }, 0.8)
           .from('.hero__dots i', { opacity: 0, x: 12, duration: 0.6, stagger: 0.06 }, 1.1);
@@ -318,12 +347,16 @@
         }
         rows.forEach((li) => gsap.from($$('span, h3, p', li), { y: 40, opacity: 0, duration: 1, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: li, start: 'top 88%' } }));
       },
+      'panels-sec'(sec) {
+        gsap.from($$('.panel', sec), { y: 80, opacity: 0, duration: 1.2, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '#panels', start: 'top 85%' } });
+      },
       /* governance: the columns rise right to left, then each gets its battlements and stands as a citadel tower */
       'pillars-sec'(sec) {
         const rtl = (each) => ({ each, from: 'end' });
         gsap.fromTo($$('.pillar__col', sec), { scaleY: 0 }, { scaleY: 1, stagger: rtl(0.15), ease: 'power2.out', scrollTrigger: { trigger: '#pillars', start: 'top 95%', end: 'top 50%', scrub: 0.8 } });
         gsap.from($$('.pillar__cap', sec), { scaleX: 0.3, opacity: 0, stagger: rtl(0.15), ease: 'none', scrollTrigger: { trigger: '#pillars', start: 'top 85%', end: 'top 48%', scrub: 0.8 } });
         gsap.from($$('.pillar__crown', sec), { scaleY: 0, opacity: 0, stagger: rtl(0.12), ease: 'none', scrollTrigger: { trigger: '#pillars', start: 'top 75%', end: 'top 46%', scrub: 0.8 } });
+        gsap.from($$('.pillar__word', sec), { clipPath: 'inset(0% 0% 100% 0%)', opacity: 0, stagger: rtl(0.12), ease: 'none', scrollTrigger: { trigger: '#pillars', start: 'top 72%', end: 'top 44%', scrub: 0.8 } });
         gsap.from($$('.pillar', sec).reverse().flatMap((p) => $$('h3, p', p)), { y: 24, opacity: 0, duration: 0.9, stagger: 0.04, ease: 'power3.out', scrollTrigger: { trigger: '#pillars', start: 'top 80%' } });
       },
       htrack(sec) {

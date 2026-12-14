@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Manrope:wght@300;400;500;600&family=TikTok+Sans:wdth,wght@75..150,300..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261210r">
+<link rel="stylesheet" href="styles.css?v=20261214i">
 </head>
 <body data-page="about">
 <div class="bgart" aria-hidden="true"></div>
@@ -57,43 +57,42 @@
     </div>
   </section>
 
-  <section class="sec story-sec">
+  <section class="sec panels-sec">
     <div class="wrap">
-      <header class="head"><h2 class="display" data-split>Our story</h2><p class="lead" data-r>The foundations, principles and vision that have shaped Citadel since its establishment in 2017. The journey behind the group, the philosophy that guides its decisions and the evolution of its business interests.</p></header>
+      <header class="head"><h2 class="display" data-split>Our story</h2></header>
     </div>
-    <div class="story wrap" id="story">
-      <div class="story__media" aria-hidden="true">
-        <figure class="story__pic is-on"><img src="assets/photos/people-at-windows.webp" alt="" width="2000" height="2500"></figure>
-        <figure class="story__pic"><img src="assets/photos/bridge-cables.webp" alt="" width="2000" height="2500"></figure>
-        <figure class="story__pic"><img src="assets/photos/golden-field.webp" alt="" width="2000" height="2500"></figure>
-        <ol class="story__index"><li class="is-on">Origins</li><li>Philosophy</li><li>Evolution</li></ol>
-      </div>
-      <div class="story__chapters">
-        <article class="chapter is-on">
-          <figure class="chapter__pic"><img src="assets/photos/people-at-windows.webp" alt="" width="2000" height="2500" loading="lazy"></figure>
-          <h3 class="chapter__title">Our Origins</h3>
-          <p class="chapter__line">Founded in Dubai. Built on a foundation of diverse commercial expertise.</p>
-          <div class="chapter__body">
-            <p>Established in Dubai in 2017 by two partners with backgrounds in institutional finance, international trade and asset development, Citadel brought together expertise spanning investment banking, M&amp;A, capital markets, logistics and physical commodity trading. From the outset, the ambition was to build an enduring enterprise with the strength, structure and acumen to create a lasting legacy.</p>
-          </div>
-        </article>
-        <article class="chapter">
-          <figure class="chapter__pic"><img src="assets/photos/bridge-cables.webp" alt="" width="2000" height="2500" loading="lazy"></figure>
-          <h3 class="chapter__title">Our Philosophy</h3>
-          <p class="chapter__line">Building with purpose. Growing with discipline.</p>
-          <div class="chapter__body">
-            <p>We believe enduring businesses are built through sound judgment, disciplined execution and responsible ownership. We combine active ownership with a long-term perspective, working alongside capable partners with clear accountability. Growth is measured not solely by scale, but by the quality of what is built and its capacity to endure.</p>
-          </div>
-        </article>
-        <article class="chapter">
-          <figure class="chapter__pic"><img src="assets/photos/golden-field.webp" alt="" width="2000" height="2500" loading="lazy"></figure>
-          <h3 class="chapter__title">Our Evolution</h3>
-          <p class="chapter__line">From commercial foundations to a diversified international group.</p>
-          <div class="chapter__body">
-            <p>From its trading and investment foundations, Citadel has grown into a diversified group spanning global trading, mining, acquisitions and investments, and real estate. These activities are pursued through Citadel Gold, Citadel Ventures and Citadel Developments, within a group framework built on commercial capability, institutional discipline and enduring value.</p>
-          </div>
-        </article>
-      </div>
+    <div class="panels__nav wrap" id="panelsNav">
+      <div class="panels__tabs"><button type="button" class="is-current" aria-controls="panels">Origins</button><button type="button" aria-controls="panels">Philosophy</button><button type="button" aria-controls="panels">Evolution</button></div>
+      <span class="panels__bar" aria-hidden="true"><i></i></span>
+    </div>
+    <div class="panels wrap" id="panels">
+      <article class="panel is-on" tabindex="0">
+        <img src="assets/photos/people-at-windows.webp" alt="" width="2000" height="2500" loading="lazy">
+        <span class="panel__tab" aria-hidden="true">Our Origins</span>
+        <div class="panel__body">
+          <h3 class="panel__title">Our Origins</h3>
+          <p class="panel__line">Founded in Dubai. Built on a foundation of diverse commercial expertise.</p>
+          <p>Established in Dubai in 2017 by two partners with backgrounds in institutional finance, international trade and asset development, Citadel brought together expertise spanning investment banking, M&amp;A, capital markets, logistics and physical commodity trading. From the outset, the ambition was to build an enduring enterprise with the strength, structure and acumen to create a lasting legacy.</p>
+        </div>
+      </article>
+      <article class="panel" tabindex="0">
+        <img src="assets/photos/bridge-cables.webp" alt="" width="2000" height="2500" loading="lazy">
+        <span class="panel__tab" aria-hidden="true">Our Philosophy</span>
+        <div class="panel__body">
+          <h3 class="panel__title">Our Philosophy</h3>
+          <p class="panel__line">Building with purpose. Growing with discipline.</p>
+          <p>We believe enduring businesses are built through sound judgment, disciplined execution and responsible ownership. We combine active ownership with a long-term perspective, working alongside capable partners with clear accountability. Growth is measured not solely by scale, but by the quality of what is built and its capacity to endure.</p>
+        </div>
+      </article>
+      <article class="panel" tabindex="0">
+        <img src="assets/photos/golden-field.webp" alt="" width="2000" height="2500" loading="lazy">
+        <span class="panel__tab" aria-hidden="true">Our Evolution</span>
+        <div class="panel__body">
+          <h3 class="panel__title">Our Evolution</h3>
+          <p class="panel__line">From commercial foundations to a diversified international group.</p>
+          <p>From its trading and investment foundations, Citadel has grown into a diversified group spanning global trading, mining, acquisitions and investments, and real estate. These activities are pursued through Citadel Gold, Citadel Ventures and Citadel Developments, within a group framework built on commercial capability, institutional discipline and enduring value.</p>
+        </div>
+      </article>
     </div>
   </section>
 
@@ -101,10 +100,10 @@
     <div class="wrap">
       <header class="head"><h2 class="display" data-split>Governance, built to endure</h2><p class="lead" data-r>Governance is central to how we build enduring businesses. Disciplined capital allocation, appropriate oversight, transparency and clear accountability shape how we evaluate opportunities and pursue long-term growth.</p></header>
       <div class="pillars" id="pillars">
-        <div class="pillar"><div class="pillar__col"><span class="pillar__crown"></span><span class="pillar__cap"></span><span class="pillar__shaft"><b>01</b></span></div><h3>Independent oversight</h3><p>Material decisions require appropriate scrutiny, defined responsibilities and oversight proportionate to their significance.</p></div>
-        <div class="pillar"><div class="pillar__col"><span class="pillar__crown"></span><span class="pillar__cap"></span><span class="pillar__shaft"><b>02</b></span></div><h3>Disciplined capital allocation</h3><p>Capital is directed according to commercial fundamentals, risk considerations and long-term objectives.</p></div>
-        <div class="pillar"><div class="pillar__col"><span class="pillar__crown"></span><span class="pillar__cap"></span><span class="pillar__shaft"><b>03</b></span></div><h3>Transparency and reporting</h3><p>Clear information and consistent reporting underpin effective oversight of performance, risks and developments.</p></div>
-        <div class="pillar"><div class="pillar__col"><span class="pillar__crown"></span><span class="pillar__cap"></span><span class="pillar__shaft"><b>04</b></span></div><h3>Accountability and control</h3><p>Responsibilities are clearly defined at every level of the group, with decisions and outcomes subject to proper review.</p></div>
+        <div class="pillar"><div class="pillar__col"><span class="pillar__crown"></span><span class="pillar__cap"></span><span class="pillar__shaft"><span class="pillar__word" aria-hidden="true">Oversight</span></span><span class="pillar__base"><b>01</b></span></div><h3>Independent oversight</h3><p>Material decisions require appropriate scrutiny, defined responsibilities and oversight proportionate to their significance.</p></div>
+        <div class="pillar"><div class="pillar__col"><span class="pillar__crown"></span><span class="pillar__cap"></span><span class="pillar__shaft"><span class="pillar__word" aria-hidden="true">Capital</span></span><span class="pillar__base"><b>02</b></span></div><h3>Disciplined capital allocation</h3><p>Capital is directed according to commercial fundamentals, risk considerations and long-term objectives.</p></div>
+        <div class="pillar"><div class="pillar__col"><span class="pillar__crown"></span><span class="pillar__cap"></span><span class="pillar__shaft"><span class="pillar__word" aria-hidden="true">Reporting</span></span><span class="pillar__base"><b>03</b></span></div><h3>Transparency and reporting</h3><p>Clear information and consistent reporting underpin effective oversight of performance, risks and developments.</p></div>
+        <div class="pillar"><div class="pillar__col"><span class="pillar__crown"></span><span class="pillar__cap"></span><span class="pillar__shaft"><span class="pillar__word" aria-hidden="true">Control</span></span><span class="pillar__base"><b>04</b></span></div><h3>Accountability and control</h3><p>Responsibilities are clearly defined at every level of the group, with decisions and outcomes subject to proper review.</p></div>
       </div>
     </div>
   </section>
@@ -124,6 +123,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-<script src="main.js?v=20261210r"></script>
+<script src="main.js?v=20261214f"></script>
 </body>
 </html>
