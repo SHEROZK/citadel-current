@@ -1044,7 +1044,7 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   @keyframes m-fade { from { opacity: 0; } }
   @keyframes m-line { from { translate: 0 108%; } }
   @keyframes m-settle { from { scale: 1.14; } }
-  @keyframes m-tick { to { translate: -50% 0; } }
+  @keyframes m-tick { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
   @keyframes m-ring { from { translate: 0 0; scale: 1; } to { translate: -5% 4%; scale: 1.06; } }
 
   /* first screens */
