@@ -1063,10 +1063,9 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
   .abhero__w--1 { animation: m-rise 1s var(--ease) .2s both; }
   .abhero__w--2 { animation: m-rise 1s var(--ease) .38s both; }
 
-  /* the ticker loops by half its doubled width; paused while off screen */
+  /* the ticker loops by half its doubled width */
   .marquee__track { animation: m-tick var(--tick, 30s) linear infinite; }
   .marquee--alt .marquee__track { animation-direction: reverse; }
-  .band.is-paused .marquee__track { animation-play-state: paused; }
 
   /* the rings in the closing band drift slowly */
   .cta__ring { animation: m-ring 18s ease-in-out infinite alternate; }

@@ -146,10 +146,6 @@
   const timeTicker = () => $$('.marquee__track').forEach((t) => t.style.setProperty('--tick', `${Math.max(18, t.scrollWidth / 2 / 46)}s`));
   document.fonts && document.fonts.ready.then(timeTicker);
   addEventListener('resize', timeTicker);
-  if ('IntersectionObserver' in window) {
-    const bio = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-paused', !e.isIntersecting)));
-    $$('.band').forEach((b) => bio.observe(b));
-  }
 
   /* ---------- home hero slides ---------- */
   const heroImgs = $$('#heroMedia img'), dots = $$('#heroDots i');
